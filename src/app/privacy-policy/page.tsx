@@ -1,3 +1,4 @@
+import { ClaritySettings } from '@/components/Clarity'
 import { PageIntro } from '@/components/Design'
 import type { Metadata } from 'next'
 import { Shield, Eye, Lock, Users, FileText, Clock, AlertCircle, CheckCircle } from 'lucide-react'
@@ -159,10 +160,10 @@ export default function PrivacyPolicyPage() {
                       to show us how visitors navigate pages, click and scroll. Microsoft may process device
                       and usage information. We exclude the test and personal results pages and disable
                       advertising storage for Clarity. Your choice is stored in this browser.
-                      To change it, use Clarity settings in the footer of this page.
-                      This setting applies only to Clarity. See the{' '}
+                        This setting applies only to Clarity. See the{' '}
                       <a className="underline" href="https://privacy.microsoft.com/en-us/privacystatement">Microsoft Privacy Statement</a>.
                     </p>
+                    <ClaritySettings/>
                   </div>
                   <div>
                     <h4 className="font-semibold text-ink">Preference Cookies</h4>

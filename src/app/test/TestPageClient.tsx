@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { questions, calculateEnneagramType } from '@/data/questions';
-import { ChevronLeft, ChevronRight, Sunrise, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Clock3, Sunrise } from 'lucide-react'
+import s from './test.module.css'
+
+const options = ['Strongly Disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly Agree']
 
 const TestPageClient = () => {
   const router = useRouter();
@@ -107,35 +110,45 @@ const TestPageClient = () => {
   const progress = Math.round(100 * answers.filter(Boolean).length / questions.length)
 
   return (
-    <section className="editorial assessment" data-clarity-mask="True">
-      <div className="shell max-w-3xl">
-        <div className="eyebrow justify-center"><Sunrise size={23}/> Free Enneagram Test</div>
-        <div className="flex justify-between text-sm font-medium mt-7 mb-2">
+    <section className={s.assessment} data-clarity-mask="True">
+      <div className="eyebrow justify-center"><Sunrise size={23}/> Free Enneagram Test</div>
+      <div className={s.sheet}>
+        <div className={s.progress}>
           <span>Question {currentQuestion + 1} of {questions.length}</span>
           <span>{progress}% complete</span>
         </div>
-        <div className="track"><div style={{ width: `${progress}%` }}/></div>
-        <div className="panel text-center">
-          <h1 aria-live="polite">{questions[currentQuestion].text}</h1>
-          <p className="mb-6 text-sm">Choose the answer that best describes you on a typical day.</p>
-          <div className="space-y-2">
-            {['Strongly Disagree','Disagree','Neutral','Agree','Strongly Agree'].map((label, index) => (
-              <button key={label} className="choice" disabled={isSubmitting}
-                aria-pressed={currentAnswer === index+1} onClick={() => handleAnswer(index+1)}>
-                {label}<span>{currentAnswer === index+1 && <Check size={14}/>}</span>
-              </button>
-            ))}
-          </div>
-          <div className="flex justify-between mt-6">
-            <button className="pill quiet" onClick={prevQuestion} disabled={!currentQuestion || isSubmitting}>
-              <ChevronLeft size={18}/>Previous
-            </button>
-            <button className="pill" onClick={isLastQuestion ? submitTest : nextQuestion} disabled={!currentAnswer || isSubmitting}>
-              {isSubmitting ? 'Saving…' : isLastQuestion ? 'See results' : 'Next'}<ChevronRight size={18}/>
-            </button>
-          </div>
+        <div className={s.track} role="progressbar" aria-label="Test completion" aria-valuenow={progress}>
+          <div style={{ width: `${progress}%` }}/>
         </div>
-        <p className="mt-5 text-sm text-center">Go with your first instinct. Your basic report is free.</p>
+
+        <h1 id="statement" aria-live="polite" aria-atomic="true">
+          “{questions[currentQuestion].text}”
+        </h1>
+        <div className={s.scale} role="group" aria-labelledby="statement">
+          {options.map((label, index) => (
+            <button key={label} className={s.choice} disabled={isSubmitting}
+              aria-pressed={currentAnswer === index + 1}
+              onClick={() => handleAnswer(index + 1)}>
+              <span className={s.ring} aria-hidden="true">
+                {currentAnswer === index + 1 && <Check strokeWidth={2.5}/>}
+              </span>
+              <span className={s.caption}>{label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className={s.controls}>
+          <button onClick={prevQuestion} disabled={!currentQuestion || isSubmitting}>
+            <ArrowLeft size={18}/>Back
+          </button>
+          {currentAnswer ? (
+            <button onClick={isLastQuestion ? submitTest : nextQuestion} disabled={isSubmitting}>
+              {isSubmitting ? 'Saving…' : isLastQuestion ? 'See results' : 'Next'}<ArrowRight size={18}/>
+            </button>
+          ) : (
+            <span><Clock3 size={16}/>5–10 min · Free results</span>
+          )}
+        </div>
       </div>
     </section>
   )

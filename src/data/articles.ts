@@ -6,6 +6,7 @@ export interface LocalArticle {
   content: string;
   excerpt: string;
   featured_image?: string;
+  personality_type?: number;
   category_id: string;
   published: boolean;
   created_at: string;
@@ -49,6 +50,7 @@ export const categories: LocalCategory[] = [
 export const articles: LocalArticle[] = [
   {
     id: '1',
+    personality_type: 1,
     title: 'Understanding Type 1: The Perfectionist',
     slug: 'understanding-type-1-perfectionist',
     content: `# Understanding Type 1: The Perfectionist
@@ -103,6 +105,7 @@ Understanding these patterns can help Type 1s build healthier, more fulfilling r
   },
   {
     id: '2',
+    personality_type: 2,
     title: 'How to Grow as a Type 2',
     slug: 'how-to-grow-type-2',
     content: `# How to Grow as a Type 2: The Helper

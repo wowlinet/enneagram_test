@@ -1,6 +1,7 @@
+import { personalityTypes } from '@/data/personality-types'
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getArticleBySlug, getAllPublishedArticles } from '@/data/articles';
+import { getCategoryById, getArticleBySlug, getAllPublishedArticles } from '@/data/articles';
 import ArticleDetailPageClient from './ArticleDetailPageClient';
 
 interface Props {
@@ -24,8 +25,8 @@ async function getArticle(slug: string) {
       content: article.content,
       excerpt: article.excerpt,
       slug: article.slug,
-      category: 'General', // 默认分类，可以后续优化
-      personalityType: null,
+      category: getCategoryById(article.category_id)?.name ?? 'General',
+      personalityType: article.personality_type ?? null,
       author: 'Admin',
       publishedAt: article.created_at,
       updatedAt: article.updated_at,
@@ -142,10 +143,11 @@ export default async function ArticleDetailPage({ params }: Props) {
 
   // 获取相关文章和人格类型详情（如果需要的话）
   const relatedArticles: any[] = []; // 可以后续实现相关文章逻辑
-  const personalityTypeDetails = article.personalityType ? {
-    typeNumber: article.personalityType,
-    title: `Type ${article.personalityType}`,
-    description: `Personality Type ${article.personalityType} description`
+  const type = personalityTypes.find(item => item.type_number === article.personalityType)
+  const personalityTypeDetails = type ? {
+    typeNumber: type.type_number,
+    title: type.title,
+    description: type.description
   } : null;
 
   return (

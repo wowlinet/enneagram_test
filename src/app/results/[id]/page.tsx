@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link'
+import { SymbolArt, palette } from '@/components/Design'
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { personalityTypes, LocalPersonalityType } from '@/data/personality-types';
@@ -69,20 +71,8 @@ const ResultsPage = () => {
   const getRadarData = (): RadarData[] => {
     if (!testResult) return [];
 
-    const typeNames = {
-      perfectionist: 'Type 1\nPerfectionist',
-      helper: 'Type 2\nHelper',
-      achiever: 'Type 3\nAchiever',
-      individualist: 'Type 4\nIndividualist',
-      investigator: 'Type 5\nInvestigator',
-      loyalist: 'Type 6\nLoyalist',
-      enthusiast: 'Type 7\nEnthusiast',
-      challenger: 'Type 8\nChallenger',
-      peacemaker: 'Type 9\nPeacemaker'
-    };
-
-    return Object.entries(testResult.scores).map(([key, value]) => ({
-      type: typeNames[key as keyof typeof typeNames] || key,
+    return Object.values(testResult.scores).map((value, i) => ({
+      type: String(i + 1),
       score: value as number,
       fullMark: 25
     }));
@@ -139,179 +129,73 @@ Test Date: ${new Date(testResult.created_at).toLocaleDateString()}
     URL.revokeObjectURL(url);
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading your results...</p>
-        </div>
-      </div>
-    );
-  }
-
+  if (loading) return <div className="center-state" role="status">Loading your report…</div>
   if (error || !testResult || !personalityType) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-800 mb-4">Results Not Found</h1>
-          <p className="text-gray-600 mb-6">{error || 'The test results could not be loaded.'}</p>
-          <button
-            onClick={() => router.push('/test')}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
-          >
-            Take the Test
-          </button>
-        </div>
-      </div>
-    );
+    return <section className="editorial center-state">
+      <h1>Report <em>unavailable</em></h1>
+      <p className="my-6">{error}. Open your report in the browser where you took the test.</p>
+      <Link href="/test" className="pill">Take the test</Link>
+    </section>
   }
 
-  const radarData = getRadarData();
-
+  const radarData = getRadarData()
+  const index = personalityType.type_number - 1
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <button
-            onClick={() => router.push('/')}
-            className="flex items-center text-gray-600 hover:text-gray-800 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5 mr-2" />
-            Back to Home
-          </button>
-          
-          <div className="flex space-x-3">
-            <button
-              onClick={shareResults}
-              className="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
-            >
-              <Share2 className="w-4 h-4 mr-2" />
-              Share
-            </button>
-            <button
-              onClick={downloadResults}
-              className="flex items-center px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-colors"
-            >
-              <Download className="w-4 h-4 mr-2" />
-              Download
-            </button>
-          </div>
-        </div>
-
-        {/* Main Results */}
-        <div className="max-w-6xl mx-auto">
-          {/* Type Header */}
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-3xl font-bold rounded-full mb-6">
-              {personalityType.type_number}
-            </div>
-            <h1 className="text-4xl font-bold text-gray-800 mb-4">
-              {personalityType.title}
-            </h1>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              {personalityType.description}
-            </p>
-          </div>
-
-          <div className="grid lg:grid-cols-2 gap-8 mb-12">
-            {/* Radar Chart */}
-            <div className="bg-white rounded-2xl shadow-xl p-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
-                Your Personality Profile
-              </h2>
-              <div className="h-96">
-                <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart data={radarData}>
-                    <PolarGrid gridType="polygon" className="opacity-30" />
-                    <PolarAngleAxis 
-                      dataKey="type" 
-                      tick={{ fontSize: 12, fill: '#4B5563' }}
-                      className="text-xs"
-                    />
-                    <PolarRadiusAxis 
-                      angle={90} 
-                      domain={[0, 25]} 
-                      tick={{ fontSize: 10, fill: '#9CA3AF' }}
-                      tickCount={6}
-                    />
-                    <Radar
-                      name="Score"
-                      dataKey="score"
-                      stroke="#6366F1"
-                      fill="#6366F1"
-                      fillOpacity={0.3}
-                      strokeWidth={3}
-                      dot={{ fill: '#6366F1', strokeWidth: 2, r: 6 }}
-                    />
-                  </RadarChart>
-                </ResponsiveContainer>
-              </div>
-              <p className="text-sm text-gray-500 text-center mt-4">
-                This chart shows your relative scores across all nine personality types.
-              </p>
-            </div>
-
-            {/* Core Characteristics */}
-            <div className="space-y-6">
-              <div className="bg-white rounded-2xl shadow-xl p-8">
-                <h3 className="text-xl font-semibold text-gray-800 mb-4">Core Motivation</h3>
-                <p className="text-gray-600 leading-relaxed">
-                  {personalityType.characteristics.core_motivation}
-                </p>
-              </div>
-              
-              <div className="bg-white rounded-2xl shadow-xl p-8">
-                <h3 className="text-xl font-semibold text-gray-800 mb-4">Basic Fear</h3>
-                <p className="text-gray-600 leading-relaxed">
-                  {personalityType.characteristics.basic_fear}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Strengths and Growth Areas */}
-          <div className="grid md:grid-cols-2 gap-8 mb-12">
-            <div className="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 rounded-2xl p-8">
-              <h3 className="text-2xl font-semibold text-green-800 mb-6 flex items-center">
-                <span className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">✓</span>
-                Your Strengths
-              </h3>
-              <p className="text-green-700 leading-relaxed text-lg">
-                {personalityType.strengths}
-              </p>
-            </div>
-            
-            <div className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-8">
-              <h3 className="text-2xl font-semibold text-amber-800 mb-6 flex items-center">
-                <span className="w-8 h-8 bg-amber-500 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">↗</span>
-                Growth Areas
-              </h3>
-              <p className="text-amber-700 leading-relaxed text-lg">
-                {personalityType.growth_areas}
-              </p>
-            </div>
-          </div>
-
-          {/* Call to Action */}
-          <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-8 text-center text-white">
-            <h3 className="text-2xl font-bold mb-4">Continue Your Journey</h3>
-            <p className="text-indigo-100 mb-6 max-w-2xl mx-auto">
-              Understanding your Enneagram type is just the beginning. Explore our articles and resources to deepen your self-awareness and personal growth.
-            </p>
-            <button
-              onClick={() => router.push('/articles')}
-              className="inline-flex items-center px-8 py-3 bg-white text-indigo-600 rounded-xl font-semibold hover:bg-gray-100 transition-colors"
-            >
-              <BookOpen className="w-5 h-5 mr-2" />
-              Explore Articles
-            </button>
-          </div>
-        </div>
+    <div className="editorial report shell section-space" data-clarity-mask="True">
+      <div className="flex flex-wrap items-center gap-3 mb-8">
+        <Link href="/" className="flex items-center mr-auto text-sm gap-2"><ArrowLeft size={17}/>Home</Link>
+        <button className="pill quiet gap-2" onClick={shareResults}><Share2 size={16}/>Share</button>
+        <button className="pill gap-2" onClick={downloadResults}><Download size={16}/>Download</button>
       </div>
+      <header className="text-center mb-12">
+        <div className="mx-auto w-24 mb-5" style={{ color: palette[index] }}><SymbolArt index={index}/></div>
+        <div className="eyebrow justify-center">Basic report · Type {personalityType.type_number}</div>
+        <h1 className="my-4">{personalityType.title}</h1>
+        <p className="max-w-2xl mx-auto text-lg">{personalityType.description}</p>
+      </header>
+      <div className="grid md:grid-cols-2 gap-6">
+        <section className="panel min-w-0">
+          <h2 className="text-center">Your nine scores</h2>
+          <div className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart data={radarData} outerRadius="72%">
+                <PolarGrid stroke="#c3d4cd"/>
+                <PolarAngleAxis dataKey="type" tick={{ fontSize: 13, fill: '#123f3c' }}/>
+                <PolarRadiusAxis domain={[0,25]} tickCount={6} tick={false} axisLine={false}/>
+                <Radar name="Score" dataKey="score" stroke="#11645a" fill="#11645a" fillOpacity={0.2}
+                  strokeWidth={2} dot={{ fill:'#b54925', r:4 }}/>
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+          <ol className="grid grid-cols-3 gap-2 text-xs">
+            {radarData.map(item => <li key={item.type} className="text-center rounded-lg bg-sage py-2">
+              Type {item.type} <strong>{item.score}</strong>
+            </li>)}
+          </ol>
+          <p className="mt-3 text-sm text-center">Each type is scored out of 25.</p>
+        </section>
+        <div className="grid gap-6">
+          <section className="panel"><h2 className="mb-4">Core motivation</h2>
+            <p>{personalityType.characteristics.core_motivation}</p></section>
+          <section className="panel"><h2 className="mb-4">Basic fear</h2>
+            <p>{personalityType.characteristics.basic_fear}</p></section>
+        </div>
+        {[personalityType.strengths, personalityType.growth_areas].map((items,i) =>
+          <section key={i} className="panel" style={{background:i ? 'var(--cream)' : 'var(--sage)'}}>
+            <h2 className="mb-4">{i ? 'Growth areas' : 'Your strengths'}</h2>
+            <ul className="list-disc ml-5 space-y-2">{items.map(item => <li key={item}>{item}</li>)}</ul>
+          </section>)}
+      </div>
+      <section className="panel mt-6 text-center">
+        <h2>Explore your patterns</h2>
+        <p className="my-5">Read more about your type or preview the professional report.</p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link href="/#reports" className="pill">Compare reports</Link>
+          <Link href="/articles" className="pill quiet gap-2"><BookOpen size={18}/>Explore articles</Link>
+        </div>
+      </section>
     </div>
-  );
-};
+  )
+}
 
-export default ResultsPage;
+export default ResultsPage

@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Note: personality_type filtering will be added when field exists
+    if (personalityType) articles = articles.filter(article => article.personality_type === Number(personalityType))
 
     // Calculate pagination info
     const totalCount = articles.length;
@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
           excerpt: article.excerpt,
           slug: article.slug,
           category: categoryData?.name || 'General',
-          personality_type: null, // Will be added when field exists
+          personality_type: article.personality_type ?? null,
           author: 'Admin', // Default author
           published_at: article.created_at,
           reading_time: 5, // Default reading time

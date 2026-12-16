@@ -14,6 +14,7 @@ export default function Footer() {
         <Link href="/privacy-policy">Privacy</Link>
         <Link href="/contact">Contact</Link>
         <a href="https://attachmentstyles.io" target="_blank" rel="noopener noreferrer">Attachment Style Quiz</a>
+        <a href="https://lovelanguagequiz.io" target="_blank" rel="noopener noreferrer">love language quiz</a>
         {process.env.NODE_ENV === 'production' && process.env.CLARITY_ENABLED !== 'false' && <Clarity/>}
       </div>
     </footer>
